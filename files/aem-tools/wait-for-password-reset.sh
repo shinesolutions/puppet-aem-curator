@@ -23,11 +23,23 @@ interval=10
 # Succeeds if the bundle logged a password reset after the service last started.
 # The log can also contain lines from before the snapshot was taken.
 password_reset_since_start() {
-  started=$(date -d "$(systemctl show -p ActiveEnterTimestamp --value "$service")" +%s)
-  grep -h 'passwordreset.Activator Changed the password for admin' "$log_file" 2>/dev/null |
-    awk '{ split($1, d, "."); print d[3] "-" d[2] "-" d[1] " " substr($2, 1, 8) }' |
-    while read -r timestamp; do
-      if [ "$(date -d "$timestamp" +%s)" -ge "$started" ]; then
+  local started timestamp reset_at
+  started=$(systemctl show -p ActiveEnterTimestamp --value "$service") || return 1
+  [[ -n "$started" ]] || return 1
+  started=$(date -d "$started" +%s 2>/dev/null) || return 1
+
+  awk '
+    match($0, /passwordreset[.]Activator[[:space:][:cntrl:]]/) &&
+        substr($0, RSTART + RLENGTH) ~ /Changed the password for admin([^[:alnum:]_-]|$)/ {
+      prefix = substr($0, 1, RSTART - 1)
+      if (match(prefix, /[0-9][0-9][.][0-9][0-9][.][0-9][0-9][0-9][0-9] [0-9][0-9]:[0-9][0-9]:[0-9][0-9]([.][0-9]+)?[[:space:]]/)) {
+        stamp = substr(prefix, RSTART, 19)
+        print substr(stamp, 7, 4) "-" substr(stamp, 4, 2) "-" substr(stamp, 1, 2) " " substr(stamp, 12, 8)
+      }
+    }
+  ' "$log_file" 2>/dev/null |
+    while IFS= read -r timestamp; do
+      if reset_at=$(date -d "$timestamp" +%s 2>/dev/null) && [ "$reset_at" -ge "$started" ]; then
         echo found
         break
       fi
