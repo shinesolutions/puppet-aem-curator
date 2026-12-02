@@ -29,8 +29,15 @@ password_reset_since_start() {
   started=$(date -d "$started" +%s 2>/dev/null) || return 1
 
   awk '
-    match($0, /passwordreset[.]Activator[[:space:][:cntrl:]]/) &&
-        substr($0, RSTART + RLENGTH) ~ /Changed the password for admin([^[:alnum:]_-]|$)/ {
+    BEGIN { color = sprintf("%c", 27) "\\[[0-?]*[ -/]*m" }
+    {
+      gsub(color, "")
+      gsub(/[[:space:]]+/, " ")
+      if (!match($0, /(^|[. ])passwordreset[.]Activator( |:|\[)/) ||
+          substr($0, RSTART + RLENGTH) !~ /Changed the password for admin([^[:alnum:]_-]|$)/) {
+        next
+      }
+
       prefix = substr($0, 1, RSTART - 1)
       if (match(prefix, /[0-9][0-9][.][0-9][0-9][.][0-9][0-9][0-9][0-9] [0-9][0-9]:[0-9][0-9]:[0-9][0-9]([.][0-9]+)?[[:space:]]/)) {
         stamp = substr(prefix, RSTART, 19)
