@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Fixed
 - Fix CI for Dependabot pull requests, which get no Actions secrets: check out with the workflow's read-only GITHUB_TOKEN instead of a secret token
-- Update wait for password reset script
+- Fix false timeouts in `wait-for-password-reset.sh` when a restored AEM repository uses a customized log format. The helper tolerates log prefixes, thread fields, ANSI color codes, and variable whitespace while still requiring an explicit successful `admin` password reset from the password-reset bundle at or after the latest AEM service start. Older reset entries carried over in a snapshot do not satisfy the check.
 
 ### Changed
 - Upgrade AEM Platform BuildEnv to 6.7.0

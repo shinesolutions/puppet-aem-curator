@@ -20,8 +20,8 @@ log_file="$2"
 timeout="$3"
 interval=10
 
-# Succeeds if the bundle logged a password reset after the service last started.
-# The log can also contain lines from before the snapshot was taken.
+# Count only resets at or after the latest service start. Restored logs can
+# contain successful resets from an earlier AEM run.
 password_reset_since_start() {
   local started timestamp reset_at
   started=$(systemctl show -p ActiveEnterTimestamp --value "$service") || return 1
@@ -31,13 +31,19 @@ password_reset_since_start() {
   awk '
     BEGIN { color = sprintf("%c", 27) "\\[[0-?]*[ -/]*m" }
     {
+      # Ignore terminal colors and whitespace differences in the log format.
       gsub(color, "")
       gsub(/[[:space:]]+/, " ")
+
+      # Allow thread names or separators after the logger, but require the
+      # explicit success message for admin, not a name like admin2.
       if (!match($0, /(^|[. ])passwordreset[.]Activator( |:|\[)/) ||
           substr($0, RSTART + RLENGTH) !~ /Changed the password for admin([^[:alnum:]_-]|$)/) {
         next
       }
 
+      # Find DD.MM.YYYY HH:MM:SS before the logger, even after a prefix such
+      # as [AEM - root.log]. Drop fractional seconds for the comparison.
       prefix = substr($0, 1, RSTART - 1)
       if (match(prefix, /[0-9][0-9][.][0-9][0-9][.][0-9][0-9][0-9][0-9] [0-9][0-9]:[0-9][0-9]:[0-9][0-9]([.][0-9]+)?[[:space:]]/)) {
         stamp = substr(prefix, RSTART, 19)
