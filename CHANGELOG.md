@@ -4,13 +4,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [7.0.1] - 2026-12-02
+### Changed
+- Upgrade AEM Platform BuildEnv to 6.7.0
+
 ### Fixed
 - Fix CI for Dependabot pull requests, which get no Actions secrets: check out with the workflow's read-only GITHUB_TOKEN instead of a secret token
 - Fix false timeouts in `wait-for-password-reset.sh` when a restored AEM repository uses a customized log format. The helper tolerates log prefixes, thread fields, ANSI color codes, and variable whitespace while still requiring an explicit successful `admin` password reset from the password-reset bundle at or after the latest AEM service start. Older reset entries carried over in a snapshot do not satisfy the check.
-
-### Changed
-- Upgrade AEM Platform BuildEnv to 6.7.0
 
 ## [7.0.0] - 2026-11-18
 ### Changed
@@ -1165,7 +1165,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#239]: https://github.com/shinesolutions/puppet-aem-curator/issues/239
 [#283]: https://github.com/shinesolutions/puppet-aem-curator/issues/283
 
-[Unreleased]: https://github.com/shinesolutions/puppet-aem-curator/compare/7.0.0...HEAD
+[7.0.1]: https://github.com/shinesolutions/puppet-aem-curator/compare/7.0.0...7.0.1
 [7.0.0]: https://github.com/shinesolutions/puppet-aem-curator/compare/6.0.1...7.0.0
 [6.0.1]: https://github.com/shinesolutions/puppet-aem-curator/compare/6.0.0...6.0.1
 [6.0.0]: https://github.com/shinesolutions/puppet-aem-curator/compare/5.1.5...6.0.0
