@@ -7,8 +7,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Added
 - Add CodeQL code scanning workflow and README badge
+
+## [7.0.1] - 2026-12-02
 ### Changed
+- Upgrade AEM Platform BuildEnv to 6.7.0
+
+### Fixed
+- Fix CI for Dependabot pull requests, which get no Actions secrets: check out with the workflow's read-only GITHUB_TOKEN instead of a secret token
+- Fix false timeouts in `wait-for-password-reset.sh` when a restored AEM repository uses a customized log format. The helper tolerates log prefixes, thread fields, ANSI color codes, and variable whitespace while still requiring an explicit successful `admin` password reset from the password-reset bundle at or after the latest AEM service start. Older reset entries carried over in a snapshot do not satisfy the check.
+
+## [7.0.0] - 2026-11-18
+### Changed
+- install_java installs Amazon Corretto 21 instead of Oracle JDK 21, whose updates from 21.0.13 need a commercial license: the `java-21-amazon-corretto-devel` package at the new `corretto_version` parameter (default `21.0.13.1.2`, the first Corretto 21 with the Java4Shell fix, CVE-2026-114938), from Amazon Linux 2023's own repo or, on other OSes, Amazon's Corretto repo, which the class adds. The version is locked with dnf versionlock. The `jdk_base_url` and `jdk_filename` parameters are removed
+- Upgrade AEM Platform BuildEnv to 6.6.0
+- Upgrade ruby_aem to 4.2.1, which reports AEM's response when the Granite SSL setup fails, and waits for SSL to be enabled when AEM's SSL setup can't yet connect to the starting HTTPS connector (intermittent since AEM 6.5 SP26)
+- Speed up CI: skip CI for release tags, same-repo pull requests and version bump commits, cancel superseded branch runs, and add job timeouts
+
+## [6.0.1] - 2026-11-13
+### Added
+- Added new AEM profile: aem65_sp26
+
+## [6.0.0] - 2026-11-12
+### Changed
+- content-sync-vlt.sh reads the source stack's system users credentials from AWS Secrets Manager secret `aem-opencloud/<source_stack_prefix>/system-users-credentials` instead of the data bucket's `system-users-credentials.json`
+- Make the GitHub Actions workflows' GITHUB_TOKEN read-only
+- Update the other development and test gems in Gemfile.lock to the latest versions the Gemfile allows, including OpenVox 9.3.0 and beaker 7.8.4 (json stays on 2.x, as OpenVox 9 doesn't work with json 3)
+
+### Fixed
+- Upgrade the development gems activesupport to 8.1.4.1 and nokogiri to 1.19.7, fixing Dependabot alerts GHSA-8474-xrp6-wh69, GHSA-2w9f-fxwj-w2qf, GHSA-3w22-6jfg-527w, GHSA-v995-44v6-5fqm and GHSA-4p39-36wj-23h4
+
+## [5.1.5] - 2026-11-10
+### Fixed
+- Run aem-tools/generate-artifacts-descriptor.py with `/usr/bin/python3.12` instead of `/usr/bin/python`, which doesn't exist on Amazon Linux 2023, so dispatcher artifacts deploy again
+
+## [5.1.4] - 2026-11-09
+### Changed
+- Require puppetlabs/stdlib 9.0.0 or later, for stdlib::to_json
 - Upgrade the shinesolutions/aem_resources test fixture to 8.1.0 and the test-only ruby_aem to 4.2.0, which uses swagger_aem 4.1.0 and swagger_aem_osgi 2.1.0
+
+### Fixed
+- Made action_export_backup_packages pass each package filter to aem_package as JSON, as Ruby 4 (OpenVox 9) changed the implicit string form of the descriptor's filter array to one AEM can't parse, failing export-backups
 
 ## [5.1.3] - 2026-11-05
 ### Added
@@ -1131,7 +1169,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#239]: https://github.com/shinesolutions/puppet-aem-curator/issues/239
 [#283]: https://github.com/shinesolutions/puppet-aem-curator/issues/283
 
-[Unreleased]: https://github.com/shinesolutions/puppet-aem-curator/compare/5.1.3...HEAD
+[Unreleased]: https://github.com/shinesolutions/puppet-aem-curator/compare/7.0.1...HEAD
+[7.0.1]: https://github.com/shinesolutions/puppet-aem-curator/compare/7.0.0...7.0.1
+[7.0.0]: https://github.com/shinesolutions/puppet-aem-curator/compare/6.0.1...7.0.0
+[6.0.1]: https://github.com/shinesolutions/puppet-aem-curator/compare/6.0.0...6.0.1
+[6.0.0]: https://github.com/shinesolutions/puppet-aem-curator/compare/5.1.5...6.0.0
+[5.1.5]: https://github.com/shinesolutions/puppet-aem-curator/compare/5.1.4...5.1.5
+[5.1.4]: https://github.com/shinesolutions/puppet-aem-curator/compare/5.1.3...5.1.4
 [5.1.3]: https://github.com/shinesolutions/puppet-aem-curator/compare/5.1.2...5.1.3
 [5.1.2]: https://github.com/shinesolutions/puppet-aem-curator/compare/5.1.1...5.1.2
 [5.1.1]: https://github.com/shinesolutions/puppet-aem-curator/compare/5.1.0...5.1.1
