@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Add self-hosted Renovate (upgrade-deps-workflow.yaml, renovate.json), run as the organisation's GitHub App for Renovate. It runs once a day on weekdays and opens dependency update PRs before 10am on Fridays (Melbourne time) for the Gemfile, the GitHub Actions, the AEM Platform BuildEnv image, the bundler version and Renovate itself. Its commits are created through the GitHub API, so GitHub signs them and shows them as verified. Security updates stay with Dependabot. PRs aren't merged automatically
 - Add CodeQL code scanning workflow and README badge
 
 ## [7.0.1] - 2026-12-02
